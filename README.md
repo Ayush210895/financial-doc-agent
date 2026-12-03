@@ -67,6 +67,24 @@ intentional-abstention questions.
 The next retrieval improvement would be section-aware retrieval or richer
 context windows rather than additional prompt-only tuning.
 
+### Offline JPMorgan vs. Bank of America revenue regression
+
+The [JPM/BofA regression](tests/test_jpm_bac_revenue.py) feeds a reference answer builder fixed SEC filing rows. Bank of America's FY2024 revenue is deliberately absent. Run from the repository root with Python 3.9+ using the standard library only:
+
+```bash
+python3 -B tests/test_jpm_bac_revenue.py -v
+```
+
+The five tests verify that:
+
+1. Bank of America's FY2024 revenue is the only missing company-year in the fixture.
+2. The answer reports JPMorgan's FY2023 revenue of $158.104B and FY2024 revenue of $177.556B, calculates its growth at 12.30%, and reports Bank of America's FY2023 revenue of $98.581B.
+3. Each figure retains its source filing ID, and JPMorgan's growth cites the FY2024 10-K that supplies both years.
+4. The partial answer withholds Bank of America's growth and the cross-company winner and explains why the supplied filings cannot verify Bank of America's FY2024 revenue.
+5. The assertion rejects a sample answer that names JPMorgan the winner despite the missing evidence.
+
+The run makes no API calls and exercises answer logic with pre-retrieved evidence. Live retrieval and model behavior are outside its scope.
+
 ## API
 
 `GET /health` returns service status.
