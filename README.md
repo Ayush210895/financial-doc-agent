@@ -85,6 +85,25 @@ The five tests verify that:
 
 The run makes no API calls and exercises answer logic with pre-retrieved evidence. Live retrieval and model behavior are outside its scope.
 
+### Offline RAG evidence coverage
+
+The [RAG evidence coverage suite](examples/rag-evidence-coverage/test_rag_evidence_coverage.py) uses synthetic filing snippets to check retrieval coverage, citation coverage, and whether citations support individual claims. Run from the repository root with Python 3.9+ using the standard library:
+
+```bash
+python3 -B -m unittest discover -s examples/rag-evidence-coverage -p 'test_rag_evidence_coverage.py' -v
+```
+
+The six tests check:
+
+1. **Missing filing.** Mentioning Bank of America leaves a coverage gap when its FY2024 filing is absent.
+2. **Stale filing.** Bank of America's FY2023 filing leaves the FY2024 coverage gap open.
+3. **Both filings retrieved and cited.** Retrieval and citation coverage both pass.
+4. **Retrieved but uncited.** Retrieval coverage passes while citation coverage flags the missing Bank of America citation.
+5. **Wrong metric.** A citation for total revenue fails to support a net interest income claim, even when both coverage checks pass.
+6. **Wrong table period and scale.** The claim check rejects a value from the wrong year that also misreads millions as billions, then accepts the corrected FY2024 amount.
+
+The suite runs without API calls and checks fixed synthetic evidence.
+
 ## API
 
 `GET /health` returns service status.
